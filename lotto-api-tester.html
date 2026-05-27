@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LOTTO API Tester</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --red:    #e8001e;
+      --yellow: #ffd000;
+      --dark:   #0d0d0d;
+      --card:   #161616;
+      --border: #2a2a2a;
+      --text:   #e8e8e8;
+      --muted:  #666;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--dark);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    header h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 8vw, 6rem);
+      letter-spacing: 0.05em;
+      line-height: 1;
+      color: var(--yellow);
+      text-shadow: 4px 4px 0 var(--red);
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 8px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 24px;
+      max-width: 780px;
+      margin: 0 auto 24px;
+    }
+
+    .card h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.08em;
+      color: var(--yellow);
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      background: #1e1e1e;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.9rem;
+      padding: 10px 14px;
+      border-radius: 3px;
+      margin-bottom: 16px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--yellow);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    button {
+      width: 100%;
+      background: var(--red);
+      color: #fff;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.3rem;
+      letter-spacing: 0.12em;
+      border: none;
+      padding: 14px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    button:hover  { background: #c4001a; }
+    button:active { transform: scale(0.98); }
+    button:disabled { background: #444; cursor: not-allowed; }
+
+    /* Status bar */
+    #status {
+      max-width: 780px;
+      margin: 0 auto 24px;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      padding: 10px 16px;
+      border-radius: 3px;
+      display: none;
+    }
+    #status.info    { background: #1a2a3a; border: 1px solid #1e4a7a; color: #6ab0ff; display: block; }
+    #status.success { background: #0d2a1a; border: 1px solid #1a6a3a; color: #4adf8a; display: block; }
+    #status.error   { background: #2a0d0d; border: 1px solid #6a1a1a; color: #ff6a6a; display: block; }
+
+    /* Raw response */
+    #raw-section {
+      max-width: 780px;
+      margin: 0 auto 24px;
+      display: none;
+    }
+
+    #raw-section h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.2rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+    }
+
+    pre {
+      background: #0a0a0a;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 20px;
+      overflow-x: auto;
+      font-size: 0.78rem;
+      line-height: 1.7;
+      color: #b0e0b0;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* Wyniki */
+    #results-section {
+      max-width: 780px;
+      margin: 0 auto;
+      display: none;
+    }
+
+    #results-section h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      color: var(--yellow);
+      letter-spacing: 0.08em;
+      margin-bottom: 16px;
+    }
+
+    .draw-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .draw-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .game-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.2rem;
+      color: var(--yellow);
+      letter-spacing: 0.08em;
+    }
+
+    .draw-date {
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    .balls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .ball {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--red);
+      color: #fff;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.05em;
+      box-shadow: 0 2px 8px rgba(232,0,30,0.3);
+    }
+
+    .ball.bonus {
+      background: var(--yellow);
+      color: var(--dark);
+      box-shadow: 0 2px 8px rgba(255,208,0,0.3);
+    }
+
+    .ball-label {
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-top: 10px;
+    }
+
+    /* URL podgląd */
+    #url-preview {
+      font-size: 0.7rem;
+      color: var(--muted);
+      word-break: break-all;
+      margin-top: 12px;
+      padding: 10px;
+      background: #0a0a0a;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+    }
+
+    #url-preview span { color: #6ab0ff; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>LOTTO API</h1>
+  <p>Tester · developers.lotto.pl</p>
+</header>
+
+<!-- Konfiguracja -->
+<div class="card">
+  <h2>Konfiguracja</h2>
+
+  <label>Klucz API (api-key)</label>
+  <input type="text" id="apiKey" placeholder="Wklej tutaj swój klucz API..." />
+
+  <label>Endpoint</label>
+  <select id="endpoint">
+    <option value="/api/open/v1/lotteries/draw-results/by-date-per-game">Ostatnie wyniki wszystkich gier</option>
+    <option value="/api/open/v1/lotteries/draw-results/last-results-per-game">Ostatni wynik każdej gry</option>
+    <option value="/api/open/v1/lotteries/jackpot">Aktualna kumulacja / jackpot</option>
+    <option value="/api/open/v1/lotteries/games-info">Informacje o grach</option>
+  </select>
+
+  <div class="row">
+    <div>
+      <label>Data od (opcjonalnie)</label>
+      <input type="date" id="dateFrom" />
+    </div>
+    <div>
+      <label>Data do (opcjonalnie)</label>
+      <input type="date" id="dateTo" />
+    </div>
+  </div>
+
+  <div id="url-preview">URL: <span id="url-text">—</span></div>
+
+  <br/>
+  <button id="sendBtn" onclick="sendRequest()">▶ Wyślij zapytanie</button>
+</div>
+
+<div id="status"></div>
+
+<div id="raw-section">
+  <h2>Odpowiedź JSON</h2>
+  <pre id="raw-output"></pre>
+</div>
+
+<div id="results-section">
+  <h2>Wyniki losowań</h2>
+  <div id="results-list"></div>
+</div>
+
+<script>
+  const BASE = 'https://developers.lotto.pl';
+
+  // Podgląd URL na żywo
+  function updateUrlPreview() {
+    const endpoint = document.getElementById('endpoint').value;
+    const from = document.getElementById('dateFrom').value;
+    const to   = document.getElementById('dateTo').value;
+    let url = BASE + endpoint;
+    const params = [];
+    if (from) params.push('drawDateFrom=' + from);
+    if (to)   params.push('drawDateTo='   + to);
+    if (params.length) url += '?' + params.join('&');
+    document.getElementById('url-text').textContent = url;
+  }
+
+  document.getElementById('endpoint').addEventListener('change', updateUrlPreview);
+  document.getElementById('dateFrom').addEventListener('input', updateUrlPreview);
+  document.getElementById('dateTo').addEventListener('input', updateUrlPreview);
+  updateUrlPreview();
+
+  // Ustaw status
+  function setStatus(msg, type) {
+    const el = document.getElementById('status');
+    el.textContent = msg;
+    el.className = type;
+  }
+
+  // Główna funkcja
+  async function sendRequest() {
+    const apiKey   = document.getElementById('apiKey').value.trim();
+    const endpoint = document.getElementById('endpoint').value;
+    const from     = document.getElementById('dateFrom').value;
+    const to       = document.getElementById('dateTo').value;
+    const btn      = document.getElementById('sendBtn');
+
+    if (!apiKey) {
+      setStatus('⚠ Wklej swój klucz API w polu powyżej.', 'error');
+      return;
+    }
+
+    // Buduj URL
+    let url = BASE + endpoint;
+    const params = [];
+    if (from) params.push('drawDateFrom=' + from);
+    if (to)   params.push('drawDateTo='   + to);
+    if (params.length) url += '?' + params.join('&');
+
+    btn.disabled = true;
+    btn.textContent = 'Ładowanie...';
+    setStatus('⏳ Wysyłam zapytanie do: ' + url, 'info');
+    document.getElementById('raw-section').style.display    = 'none';
+    document.getElementById('results-section').style.display = 'none';
+
+    try {
+      const res = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Accept':    'application/json',
+          'api-key':   apiKey,
+        }
+      });
+
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); } catch { data = text; }
+
+      // Surowy JSON
+      document.getElementById('raw-output').textContent =
+        typeof data === 'object' ? JSON.stringify(data, null, 2) : text;
+      document.getElementById('raw-section').style.display = 'block';
+
+      if (res.ok) {
+        setStatus('✓ HTTP ' + res.status + ' — zapytanie zakończone sukcesem.', 'success');
+        renderResults(data);
+      } else {
+        setStatus('✗ HTTP ' + res.status + ' — ' + (data?.message || res.statusText), 'error');
+      }
+
+    } catch (err) {
+      setStatus('✗ Błąd sieci / CORS: ' + err.message, 'error');
+      document.getElementById('raw-output').textContent = err.toString();
+      document.getElementById('raw-section').style.display = 'block';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '▶ Wyślij zapytanie';
+    }
+  }
+
+  // Renderuj wyniki losowań
+  function renderResults(data) {
+    const section = document.getElementById('results-section');
+    const list    = document.getElementById('results-list');
+    list.innerHTML = '';
+
+    // Szukamy tablicy z losowaniami
+    const draws = Array.isArray(data) ? data
+      : data?.items || data?.results || data?.draws || data?.data || null;
+
+    if (!draws || !draws.length) {
+      section.style.display = 'none';
+      return;
+    }
+
+    draws.slice(0, 20).forEach(draw => {
+      const card = document.createElement('div');
+      card.className = 'draw-card';
+
+      const gameName  = draw.gameType || draw.gameName || draw.game || 'Losowanie';
+      const drawDate  = draw.drawDate || draw.date || draw.drawSystemDate || '';
+      const numbers   = draw.results || draw.numbers || draw.winningNumbers || [];
+      const bonus     = draw.bonusNumber || draw.extraNumber || null;
+
+      card.innerHTML = `
+        <div class="draw-header">
+          <span class="game-name">${gameName}</span>
+          <span class="draw-date">${drawDate ? new Date(drawDate).toLocaleDateString('pl-PL', {day:'2-digit', month:'long', year:'numeric'}) : ''}</span>
+        </div>
+        <div class="balls" id="balls-${Math.random().toString(36).slice(2)}"></div>
+        ${bonus ? '<div class="ball-label">Liczba bonusowa</div><div class="balls extra-balls"></div>' : ''}
+      `;
+
+      const ballsContainer = card.querySelector('.balls');
+
+      // Obsługa różnych formatów numerów
+      const numArr = Array.isArray(numbers)
+        ? numbers.map(n => n?.value ?? n?.number ?? n)
+        : [];
+
+      numArr.forEach(n => {
+        const b = document.createElement('div');
+        b.className = 'ball';
+        b.textContent = String(n).padStart(2, '0');
+        ballsContainer.appendChild(b);
+      });
+
+      if (bonus) {
+        const extraContainer = card.querySelector('.extra-balls');
+        const b = document.createElement('div');
+        b.className = 'ball bonus';
+        b.textContent = String(bonus).padStart(2, '0');
+        extraContainer.appendChild(b);
+      }
+
+      list.appendChild(card);
+    });
+
+    section.style.display = 'block';
+  }
+</script>
+</body>
+</html>
